@@ -1,0 +1,1281 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红色基地打卡 - 爱国主义教育平台</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e63946',
+                        secondary: '#f1faee',
+                        accent: '#a8dadc',
+                        dark: '#1d3557',
+                        light: '#f8f9fa',
+                        gold: '#ffd700'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-xl hover:scale-105 hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white font-bold py-2 px-4 rounded-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary font-bold py-2 px-4 rounded-lg border-2 border-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .section-title {
+                @apply text-3xl md:text-4xl font-bold text-dark mb-8 text-center relative;
+            }
+            .section-title::after {
+                content: '';
+                @apply absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-1 bg-primary mt-2;
+            }
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e63946;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d62b39;
+        }
+
+        /* 轮播图样式 */
+        .carousel {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 100vh;
+        }
+        .carousel-inner {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+        .carousel-item {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .carousel-caption {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+        }
+        .carousel-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7));
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .carousel-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .carousel-indicator.active {
+            background-color: white;
+            transform: scale(1.2);
+        }
+        .carousel-control {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .carousel-control:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .carousel-control-prev {
+            left: 20px;
+        }
+        .carousel-control-next {
+            right: 20px;
+        }
+
+        /* 基地卡片样式 */
+        .base-card {
+            @apply bg-white rounded-xl shadow-lg overflow-hidden card-hover;
+            height: 450px;
+            display: flex;
+            flex-direction: column;
+        }
+        .base-card-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        .base-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .base-card:hover .base-card-image img {
+            transform: scale(1.1);
+        }
+        .base-card-content {
+            @apply p-4 flex flex-col flex-grow;
+        }
+        .base-card-title {
+            @apply text-xl font-bold text-dark mb-2;
+        }
+        .base-card-description {
+            @apply text-gray-600 mb-4 flex-grow;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .base-card-footer {
+            @apply flex justify-between items-center mt-auto;
+        }
+        .base-card-location {
+            @apply text-gray-500 flex items-center;
+        }
+        .base-card-location i {
+            @apply mr-1;
+        }
+        .base-card-btn {
+            @apply btn-primary text-sm;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            @apply fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden;
+        }
+        .modal.show {
+            @apply block;
+        }
+        .modal-dialog {
+            @apply bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto mx-4;
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-header {
+            @apply flex justify-between items-center p-4 border-b;
+        }
+        .modal-title {
+            @apply text-2xl font-bold text-dark;
+        }
+        .modal-body {
+            @apply p-4;
+        }
+        .modal-footer {
+            @apply flex justify-end p-4 border-t;
+        }
+        .modal-close {
+            @apply text-gray-500 hover:text-gray-700 text-2xl cursor-pointer;
+        }
+
+        /* 打卡按钮动画 */
+        .checkin-btn {
+            @apply relative overflow-hidden;
+        }
+        .checkin-btn::after {
+            content: '';
+            @apply absolute top-0 left-0 w-full h-full bg-white bg-opacity-20 transform -translate-x-full skew-x-12 transition-transform duration-500;
+        }
+        .checkin-btn:hover::after {
+            @apply transform translate-x-full;
+        }
+
+        /* 照片上传区域样式 */
+        .upload-area {
+            @apply border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors duration-300;
+        }
+        .upload-area.dragover {
+            @apply border-primary bg-primary bg-opacity-10;
+        }
+        .upload-preview {
+            @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-4;
+        }
+        .upload-preview-item {
+            @apply relative;
+        }
+        .upload-preview-item img {
+            @apply w-full h-24 object-cover rounded-lg;
+        }
+        .upload-preview-remove {
+            @apply absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center cursor-pointer;
+        }
+
+        /* 3D建筑展示样式 */
+        .building-3d {
+            @apply w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center relative overflow-hidden;
+        }
+        .building-3d::before {
+            content: '3D建筑展示';
+            @apply absolute text-gray-400 text-lg;
+        }
+        .building-3d img {
+            @apply w-full h-full object-cover opacity-0 transition-opacity duration-500;
+        }
+        .building-3d:hover img {
+            @apply opacity-100;
+        }
+        .building-3d:hover::before {
+            @apply opacity-0;
+        }
+
+        /* 音频播放器样式 */
+        .audio-player {
+            @apply flex items-center bg-gray-100 rounded-lg p-3;
+        }
+        .audio-player-btn {
+            @apply w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center mr-3 cursor-pointer;
+        }
+        .audio-player-progress {
+            @apply flex-grow h-2 bg-gray-300 rounded-full overflow-hidden mr-3;
+        }
+        .audio-player-progress-bar {
+            @apply h-full bg-primary w-0 transition-all duration-300;
+        }
+        .audio-player-time {
+            @apply text-sm text-gray-600;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- 导航栏 -->
+    <nav class="bg-primary text-white shadow-md fixed w-full z-40">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="text-2xl font-bold flex items-center">
+                        <i class="fa fa-flag mr-2"></i>
+                        <span>红色基地打卡</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#home" class="hover:text-gold transition-colors duration-300">首页</a>
+                    <a href="#bases" class="hover:text-gold transition-colors duration-300">红色基地</a>
+                    <a href="#checkin" class="hover:text-gold transition-colors duration-300">我的打卡</a>
+                    <a href="#about" class="hover:text-gold transition-colors duration-300">关于我们</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- 移动端菜单 -->
+            <div id="mobile-menu" class="md:hidden hidden pt-4 pb-2">
+                <a href="#home" class="block py-2 hover:text-gold transition-colors duration-300">首页</a>
+                <a href="#bases" class="block py-2 hover:text-gold transition-colors duration-300">红色基地</a>
+                <a href="#checkin" class="block py-2 hover:text-gold transition-colors duration-300">我的打卡</a>
+                <a href="#about" class="block py-2 hover:text-gold transition-colors duration-300">关于我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页轮播图 -->
+    <section id="home" class="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://p3-doubao-search-sign.byteimg.com/labis/f0cea31cf4ff590236e0840327cb874c~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676261&amp;x-signature=bKYDzpW%2F7X05pFF2tkRRXeJ1grQ%3D" alt="西柏坡红色教育基地">
+                <div class="carousel-overlay"></div>
+                <div class="carousel-caption">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4 text-shadow animate-fade-in">传承红色基因</h1>
+                    <p class="text-xl md:text-2xl mb-6 text-shadow animate-slide-up">缅怀革命先烈，弘扬革命精神</p>
+                    <a href="#bases" class="btn-primary text-lg px-8 py-3 animate-pulse-slow">开始探索</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://p11-doubao-search-sign.byteimg.com/labis/3c237de97958b0b53e2bcb213b48cb78~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676241&amp;x-signature=haDgcOgAbr13AHAVmzaokV1Na40%3D" alt="莱芜战役纪念馆">
+                <div class="carousel-overlay"></div>
+                <div class="carousel-caption">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4 text-shadow">铭记历史</h1>
+                    <p class="text-xl md:text-2xl mb-6 text-shadow">重温革命历史，汲取前进力量</p>
+                    <a href="#bases" class="btn-primary text-lg px-8 py-3">参观基地</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/9b037434d1db4c4daf23ec72e7d4a0d8~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676278&amp;x-signature=FtBUCFKE5IXoMVb9M6KjVJTtq9A%3D" alt="青岛海军博物馆">
+                <div class="carousel-overlay"></div>
+                <div class="carousel-caption">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4 text-shadow">致敬英雄</h1>
+                    <p class="text-xl md:text-2xl mb-6 text-shadow">传承英雄精神，坚定理想信念</p>
+                    <a href="#bases" class="btn-primary text-lg px-8 py-3">在线打卡</a>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control carousel-control-prev">
+            <i class="fa fa-angle-left"></i>
+        </button>
+        <button class="carousel-control carousel-control-next">
+            <i class="fa fa-angle-right"></i>
+        </button>
+        <div class="carousel-indicators">
+            <div class="carousel-indicator active"></div>
+            <div class="carousel-indicator"></div>
+            <div class="carousel-indicator"></div>
+        </div>
+    </section>
+
+    <!-- 红色基地展示区 -->
+    <section id="bases" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title">红色基地</h2>
+            
+            <!-- 搜索和筛选 -->
+            <div class="mb-8">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-grow">
+                        <div class="relative">
+                            <input type="text" id="search-input" placeholder="搜索红色基地..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <i class="fa fa-search absolute right-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="region-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="">全部地区</option>
+                            <option value="山东">山东</option>
+                            <option value="河北">河北</option>
+                            <option value="河南">河南</option>
+                            <option value="江苏">江苏</option>
+                        </select>
+                        <select id="type-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="">全部类型</option>
+                            <option value="纪念馆">纪念馆</option>
+                            <option value="烈士陵园">烈士陵园</option>
+                            <option value="教育基地">教育基地</option>
+                            <option value="博物馆">博物馆</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 基地卡片列表 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="bases-container">
+                <!-- 莱芜战役纪念馆 -->
+                <div class="base-card" data-id="1" data-region="山东" data-type="纪念馆">
+                    <div class="base-card-image">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/280d22b4fdabf4827d2e6e5d710331cf~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676241&amp;x-signature=1IBJUKxFtxUWhhjBTQwMYDVlxDs%3D" alt="莱芜战役纪念馆">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">莱芜战役纪念馆</h3>
+                        <p class="base-card-description">莱芜战役纪念馆位于山东省济南市莱芜区中心的黄山之上，是为纪念莱芜战役而建的专题性纪念馆。纪念馆由革命烈士纪念塔、莱芜战役展览馆和全景画馆、鲁中抗日战争展览馆、烈士缅怀堂四大主体建筑组成。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省济南市莱芜区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(1)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 青岛革命烈士纪念馆 -->
+                <div class="base-card" data-id="2" data-region="山东" data-type="烈士陵园">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/007435551f10edfc274506bcee235163~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676242&amp;x-signature=8hVw4ZSBNyJ%2BvBZaf9hrvsx8O2Y%3D" alt="青岛革命烈士纪念馆">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">青岛革命烈士纪念馆</h3>
+                        <p class="base-card-description">青岛革命烈士纪念馆位于市南区芝泉路6号，建立于1977年，1981年6月对外开放，占地面积35512平方米，总建筑面积4050平方米。主要纪念设施有烈士纪念堂、抗战馆、军魂馆、"山河魂"烈士群雕、烈士英名碑、流芳亭等。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省青岛市市南区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(2)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 日照烈士陵园 -->
+                <div class="base-card" data-id="3" data-region="山东" data-type="烈士陵园">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/9ab639032ca0d0e4ebe6cc006763d9cf~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676242&amp;x-signature=nnwnKhl4P4YCQ9BbSmIV9QBLpiE%3D" alt="日照烈士陵园">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">日照烈士陵园</h3>
+                        <p class="base-card-description">日照烈士陵园坐落在海曲西路136号，建于1945年，占地面积42亩，展馆面积1549平方米，是省政府批准确定的省级烈士纪念建筑物重点保护单位，省级爱国主义教育基地。现陵园主要纪念建筑有抗日烈士纪念塔、日照革命历史纪念馆及烈士墓区等。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省日照市东港区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(3)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 即墨烈士陵园 -->
+                <div class="base-card" data-id="4" data-region="山东" data-type="烈士陵园">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/b3ec01d1bd4796364a91d36b12e2b065~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676261&amp;x-signature=cEEsv8BFD2d88cI3DD5zu7wV8HM%3D" alt="即墨烈士陵园">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">即墨烈士陵园</h3>
+                        <p class="base-card-description">即墨革命烈士陵园占地面积60余亩，是省级重点文物保护单位、山东省爱国主义教育基地和青岛市中小学生德育教育基地。园内设有纪念馆、悼念广场、烈士英名录纪念墙、有名烈士墓区、大型无名烈士墓等纪念设施。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省青岛市即墨区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(4)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 烟台胶东革命纪念馆 -->
+                <div class="base-card" data-id="5" data-region="山东" data-type="纪念馆">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/772848071846396099~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676261&amp;x-signature=RE6%2BGyoXEocMWrrsHkME4SgpudA%3D" alt="烟台胶东革命纪念馆">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">烟台胶东革命纪念馆</h3>
+                        <p class="base-card-description">胶东革命纪念馆位于风景秀美的烟台山脚下——芝罘俱乐部，旧址于1865年修建，距今已有100多年的历史，现为全国重点文物保护单位。纪念馆建筑面积5600平方米，展陈面积2800平方米。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省烟台市芝罘区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(5)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 西柏坡红色教育基地 -->
+                <div class="base-card" data-id="6" data-region="河北" data-type="教育基地">
+                    <div class="base-card-image">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/f0cea31cf4ff590236e0840327cb874c~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676261&amp;x-signature=bKYDzpW%2F7X05pFF2tkRRXeJ1grQ%3D" alt="西柏坡红色教育基地">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">西柏坡红色教育基地</h3>
+                        <p class="base-card-description">西柏坡红色传承教育基地坐落于河北省石家庄市平山县西柏坡镇，地处太行山东麓、滹沱河北岸，是全国重点文物保护单位、全国爱国主义教育示范基地、国家5A级旅游景区，更是承载着中国革命重要历史记忆、传承红色基因的核心阵地。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>河北省石家庄市平山县</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(6)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 八路军驻洛阳办事处纪念馆 -->
+                <div class="base-card" data-id="7" data-region="河南" data-type="纪念馆">
+                    <div class="base-card-image">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/80f85ea8f8bd129aabb2ee3bb6376970~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676278&amp;x-signature=NQ5x6OtU9%2FNakNRcwCEGdMa2X8w%3D" alt="八路军驻洛阳办事处纪念馆">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">八路军驻洛阳办事处纪念馆</h3>
+                        <p class="base-card-description">八路军驻洛办事处纪念馆，简称洛八办纪念馆，是为了纪念八路军驻洛阳办事处而以其旧址为依托成立的一座革命纪念馆，也是洛阳市一处对外开放的革命旧址纪念馆，位于洛阳市老城区南关贴廓巷坐南朝北并肩的三所清代民居院落内。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>河南省洛阳市老城区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(7)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 青岛海军博物馆 -->
+                <div class="base-card" data-id="8" data-region="山东" data-type="博物馆">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/9b037434d1db4c4daf23ec72e7d4a0d8~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676278&amp;x-signature=FtBUCFKE5IXoMVb9M6KjVJTtq9A%3D" alt="青岛海军博物馆">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">青岛海军博物馆</h3>
+                        <p class="base-card-description">青岛中国人民海军博物馆是中国唯一全面反映海军发展历程的军事博物馆。坐落于青岛市南区莱阳路8号，东邻鲁迅公园，西接小青岛公园，与栈桥遥相呼应，地理位置绝佳。博物馆分为室内展厅、海上展舰区和陆上装备展区三大板块。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>山东省青岛市市南区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(8)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 南京博物院 -->
+                <div class="base-card" data-id="9" data-region="江苏" data-type="博物馆">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/9a5e4e2b18b446d985a1e91161387e8b~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676278&amp;x-signature=RyK%2FmjkXCo%2F1q8Vgw7PeHqXzgjo%3D" alt="南京博物院">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">南京博物院</h3>
+                        <p class="base-card-description">南京博物院坐落于南京市紫金山南麓、中山门内北侧，占地70000余平方米，是我国第一座由国家投资兴建的大型综合类博物馆，被评为"国家一级博物馆"、"中央地方共建国家级博物馆"、"全国爱国主义教育示范基地"。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>江苏省南京市玄武区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(9)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 南京总统府 -->
+                <div class="base-card" data-id="10" data-region="江苏" data-type="纪念馆">
+                    <div class="base-card-image">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/088be5d13ea1666ecb4d92db2736fe18~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1787676278&amp;x-signature=nCtiNPGGWjMAnF8jWQs%2BFemRJFs%3D" alt="南京总统府">
+                    </div>
+                    <div class="base-card-content">
+                        <h3 class="base-card-title">南京总统府</h3>
+                        <p class="base-card-description">南京总统府建筑群，位于南京长江路292号，迄今已有600多年历史。明朝初年，这里曾是归德侯府和汉王府；清朝为江南总督署、两江总督署，也是江宁织造府的一部分。康熙、乾隆皇帝下江南时，均以此处为"行宫"。</p>
+                        <div class="base-card-footer">
+                            <div class="base-card-location">
+                                <i class="fa fa-map-marker"></i>
+                                <span>江苏省南京市玄武区</span>
+                            </div>
+                            <button class="base-card-btn" onclick="openBaseModal(10)">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 我的打卡区 -->
+    <section id="checkin" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title">我的打卡</h2>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div id="checkin-empty" class="text-center py-12">
+                    <i class="fa fa-map-marker text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-500 mb-2">您还没有打卡记录</h3>
+                    <p class="text-gray-400 mb-6">参观红色基地后，记得来这里打卡哦！</p>
+                    <a href="#bases" class="btn-primary">浏览红色基地</a>
+                </div>
+                <div id="checkin-list" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- 打卡记录将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title">关于我们</h2>
+            <div class="max-w-3xl mx-auto text-center">
+                <p class="text-gray-600 mb-6">红色基地打卡网站是一个致力于传承红色基因、弘扬革命精神的爱国主义教育平台。我们收录了全国多个重要的红色旅游景点和爱国主义教育基地，为用户提供详细的基地介绍、历史背景、参观信息，以及在线打卡功能。</p>
+                <p class="text-gray-600 mb-6">通过这个平台，我们希望能够帮助更多的人了解革命历史，缅怀革命先烈，传承和弘扬革命精神，增强民族自豪感和爱国情怀。</p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#" class="text-primary hover:text-opacity-80 transition-colors duration-300">
+                        <i class="fa fa-weixin text-3xl"></i>
+                    </a>
+                    <a href="#" class="text-primary hover:text-opacity-80 transition-colors duration-300">
+                        <i class="fa fa-weibo text-3xl"></i>
+                    </a>
+                    <a href="#" class="text-primary hover:text-opacity-80 transition-colors duration-300">
+                        <i class="fa fa-envelope text-3xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">红色基地打卡</h3>
+                    <p class="text-gray-400">传承红色基因，弘扬革命精神</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors duration-300">首页</a></li>
+                        <li><a href="#bases" class="text-gray-400 hover:text-white transition-colors duration-300">红色基地</a></li>
+                        <li><a href="#checkin" class="text-gray-400 hover:text-white transition-colors duration-300">我的打卡</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors duration-300">关于我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker mr-2"></i>
+                            <span class="text-gray-400">燃炬向阳红色基因传承实践团</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone mr-2"></i>
+                            <span class="text-gray-400">010-12345678</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope mr-2"></i>
+                            <span class="text-gray-400">421682303@qq.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+                <p class="text-gray-400">© 2026 红色基地打卡网站 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 基地详情模态框 -->
+    <div id="base-modal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title"></h3>
+                <span class="modal-close" onclick="closeBaseModal()">×</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 内容将通过JavaScript动态添加 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary mr-2" onclick="closeBaseModal()">关闭</button>
+                <button class="btn-primary checkin-btn" onclick="checkin()">立即打卡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 照片上传模态框 -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">上传打卡照片</h3>
+                <span class="modal-close" onclick="closeUploadModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area" id="upload-area">
+                    <i class="fa fa-cloud-upload text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-gray-500">点击或拖拽照片到此处上传</p>
+                    <p class="text-gray-400 text-sm mt-1">支持 JPG、PNG 格式，最多上传5张</p>
+                    <input type="file" id="file-input" class="hidden" accept="image/*" multiple="">
+                </div>
+                <div class="upload-preview" id="upload-preview"></div>
+                <div class="mt-4">
+                    <label for="checkin-comment" class="block text-gray-700 mb-2">打卡留言</label>
+                    <textarea id="checkin-comment" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="3" placeholder="分享你的参观感受..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary mr-2" onclick="closeUploadModal()">取消</button>
+                <button class="btn-primary" onclick="submitCheckin()">提交打卡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打卡成功提示 -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="flex items-center">
+            <i class="fa fa-check-circle mr-2"></i>
+            <span>打卡成功！</span>
+        </div>
+    </div>
+
+    <script>
+        // 导航栏移动端菜单
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 如果是移动端，点击后关闭菜单
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+
+        // 轮播图功能
+        let currentSlide = 0;
+        const carouselItems = document.querySelectorAll('.carousel-item');
+        const indicators = document.querySelectorAll('.carousel-indicator');
+        const totalSlides = carouselItems.length;
+
+        function showSlide(index) {
+            if (index >= totalSlides) {
+                currentSlide = 0;
+            } else if (index < 0) {
+                currentSlide = totalSlides - 1;
+            } else {
+                currentSlide = index;
+            }
+
+            document.querySelector('.carousel-inner').style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            indicators.forEach((indicator, i) => {
+                if (i === currentSlide) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+        }
+
+        // 自动轮播
+        let slideInterval = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 5000);
+
+        // 轮播图控制按钮
+        document.querySelector('.carousel-control-prev').addEventListener('click', () => {
+            clearInterval(slideInterval);
+            showSlide(currentSlide - 1);
+            slideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 5000);
+        });
+
+        document.querySelector('.carousel-control-next').addEventListener('click', () => {
+            clearInterval(slideInterval);
+            showSlide(currentSlide + 1);
+            slideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 5000);
+        });
+
+        // 轮播图指示器点击事件
+        indicators.forEach((indicator, i) => {
+            indicator.addEventListener('click', () => {
+                clearInterval(slideInterval);
+                showSlide(i);
+                slideInterval = setInterval(() => {
+                    showSlide(currentSlide + 1);
+                }, 5000);
+            });
+        });
+
+        // 搜索和筛选功能
+        const searchInput = document.getElementById('search-input');
+        const regionFilter = document.getElementById('region-filter');
+        const typeFilter = document.getElementById('type-filter');
+        const basesContainer = document.getElementById('bases-container');
+        const baseCards = document.querySelectorAll('.base-card');
+
+        function filterBases() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const regionValue = regionFilter.value;
+            const typeValue = typeFilter.value;
+
+            baseCards.forEach(card => {
+                const title = card.querySelector('.base-card-title').textContent.toLowerCase();
+                const description = card.querySelector('.base-card-description').textContent.toLowerCase();
+                const region = card.dataset.region;
+                const type = card.dataset.type;
+
+                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+                const matchesRegion = regionValue === '' || region === regionValue;
+                const matchesType = typeValue === '' || type === typeValue;
+
+                if (matchesSearch && matchesRegion && matchesType) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterBases);
+        regionFilter.addEventListener('change', filterBases);
+        typeFilter.addEventListener('change', filterBases);
+
+        // 基地详情模态框
+        const baseModal = document.getElementById('base-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        let currentBaseId = null;
+
+        // 基地数据
+        const baseData = [
+            {
+                id: 1,
+                name: "莱芜战役纪念馆",
+                description: "莱芜战役纪念馆位于山东省济南市莱芜区中心的黄山之上，是为纪念莱芜战役而建的专题性纪念馆。纪念馆由革命烈士纪念塔、莱芜战役展览馆和全景画馆、鲁中抗日战争展览馆、烈士缅怀堂四大主体建筑组成。",
+                history: "莱芜战役纪念馆前身是莱芜革命烈士陵园，安葬1947年2月在莱芜战役中牺牲的烈士，1969年迁今址，1994年更名为莱芜战役纪念馆。建馆以来，经过多次升级改造，形成了现在革命烈士纪念塔、莱芜战役展览馆和全景画馆、鲁中抗日战争展览馆、烈士缅怀堂四大主体建筑，总占地面积73.1亩，总建筑面积15200平方米，展陈面积10000多平方米，广场面积6000多平方米，绿化面积31000多平方米。",
+                visitInfo: "开放时间：周二至周日 9:00-17:00（16:30停止入场），周一闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p3-doubao-search-sign.byteimg.com/labis/280d22b4fdabf4827d2e6e5d710331cf~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676241&x-signature=1IBJUKxFtxUWhhjBTQwMYDVlxDs%3D",
+                audio: "audio1.mp3"
+            },
+            {
+                id: 2,
+                name: "青岛革命烈士纪念馆",
+                description: "青岛革命烈士纪念馆位于市南区芝泉路6号，建立于1977年，1981年6月对外开放，占地面积35512平方米，总建筑面积4050平方米。主要纪念设施有烈士纪念堂、抗战馆、军魂馆、"山河魂"烈士群雕、烈士英名碑、流芳亭等。",
+                history: "青岛市革命烈士纪念馆(青岛市烈士纪念设施保护中心)主要承担烈士纪念活动、烈士纪念设施保护及宣教褒扬等工作。被评为国家级烈士纪念设施，国家、省、市爱国主义教育基地，山东省党史教育基地，山东省国防教育基地，山东省党员教育基地，山东省退役军人思想政治教育基地等。",
+                visitInfo: "开放时间：周二至周日 9:00-16:30（16:00停止入场），周一闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p11-doubao-search-sign.byteimg.com/labis/007435551f10edfc274506bcee235163~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676242&x-signature=8hVw4ZSBNyJ%2BvBZaf9hrvsx8O2Y%3D",
+                audio: "audio2.mp3"
+            },
+            {
+                id: 3,
+                name: "日照烈士陵园",
+                description: "日照烈士陵园坐落在海曲西路136号，建于1945年，占地面积42亩，展馆面积1549平方米，是省政府批准确定的省级烈士纪念建筑物重点保护单位，省级爱国主义教育基地。现陵园主要纪念建筑有抗日烈士纪念塔、日照革命历史纪念馆及烈士墓区等。",
+                history: "抗日烈士纪念塔是烈士陵园核心纪念建筑，1945年冬，抗战胜利后不久着手筹建，翌年夏建成，整个烈士陵园以此为中心进行布局。1967年，将多位散葬烈士遗骨移于陵园墓区，并修建了院墙、大门。1985年，建成革命烈士纪念馆；1997年，建成日照暴动纪念馆；2021年，革命烈士纪念馆和日照暴动馆重新进行改陈布展，改建为日照革命历史纪念馆。",
+                visitInfo: "开放时间：周二至周日 9:00-16:30（16:00停止入场），周一闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p11-doubao-search-sign.byteimg.com/labis/9ab639032ca0d0e4ebe6cc006763d9cf~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676242&x-signature=nnwnKhl4P4YCQ9BbSmIV9QBLpiE%3D",
+                audio: "audio3.mp3"
+            },
+            {
+                id: 4,
+                name: "即墨烈士陵园",
+                description: "即墨革命烈士陵园占地面积60余亩，是省级重点文物保护单位、山东省爱国主义教育基地和青岛市中小学生德育教育基地。园内设有纪念馆、悼念广场、烈士英名录纪念墙、有名烈士墓区、大型无名烈士墓等纪念设施。",
+                history: "即墨区地处海防前哨，战略地位举足轻重。1938年1月，即墨沦陷，日本侵略军的铁蹄肆意践踏，让人民深陷水深火热之中。中共即墨县委发挥中流砥柱作用，带领群众建立抗日根据地，组建抗日团体，从政治、经济、军事上给予敌人沉重打击。烽火岁月里，218名烈士以生命为代价，在民族解放的史册上写下浓墨重彩的篇章。",
+                visitInfo: "开放时间：周二至周日 9:00-16:30（16:00停止入场），周一闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p11-doubao-search-sign.byteimg.com/labis/b3ec01d1bd4796364a91d36b12e2b065~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676261&x-signature=cEEsv8BFD2d88cI3DD5zu7wV8HM%3D",
+                audio: "audio4.mp3"
+            },
+            {
+                id: 5,
+                name: "烟台胶东革命纪念馆",
+                description: "胶东革命纪念馆位于风景秀美的烟台山脚下——芝罘俱乐部，旧址于1865年修建，距今已有100多年的历史，现为全国重点文物保护单位。纪念馆建筑面积5600平方米，展陈面积2800平方米。",
+                history: "2017年，按照省委统一部署，烟台市委、市政府将其改建为胶东革命纪念馆，2018年7月1日，该馆面向市民免费开放。基本陈列包括英雄胶东、奋发图强、走向辉煌三个部分，充分展示了胶东人民在中国共产党领导下近百年来从苦难到辉煌。",
+                visitInfo: "开放时间：9:00——16:00，每周一、周四闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/772848071846396099~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676261&x-signature=RE6%2BGyoXEocMWrrsHkME4SgpudA%3D",
+                audio: "audio5.mp3"
+            },
+            {
+                id: 6,
+                name: "西柏坡红色教育基地",
+                description: "西柏坡红色传承教育基地坐落于河北省石家庄市平山县西柏坡镇，地处太行山东麓、滹沱河北岸，是全国重点文物保护单位、全国爱国主义教育示范基地、国家5A级旅游景区，更是承载着中国革命重要历史记忆、传承红色基因的核心阵地。",
+                history: "从历史维度来看，西柏坡有着不可替代的革命地位。1948年5月至1949年3月，这里曾是中共中央机关和中国人民解放军总部所在地，是中国革命最后一个农村指挥所。在这片土地上，党中央指挥了决定中国命运的辽沈、淮海、平津三大战役，歼灭国民党军队主力154万余人，为解放全中国奠定了坚实基础。",
+                visitInfo: "开放时间：周二至周日 9:00-17:00（16:30停止入场），周一闭馆（法定节假日除外）。门票：免费。",
+                image: "https://p3-doubao-search-sign.byteimg.com/labis/f0cea31cf4ff590236e0840327cb874c~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676261&x-signature=bKYDzpW%2F7X05pFF2tkRRXeJ1grQ%3D",
+                audio: "audio6.mp3"
+            },
+            {
+                id: 7,
+                name: "八路军驻洛阳办事处纪念馆",
+                description: "八路军驻洛办事处纪念馆，简称洛八办纪念馆，是为了纪念八路军驻洛阳办事处而以其旧址为依托成立的一座革命纪念馆，也是洛阳市一处对外开放的革命旧址纪念馆，位于洛阳市老城区南关贴廓巷坐南朝北并肩的三所清代民居院落内。",
+                history: "民国二十七年(1938年)7月，中共中央在延安开始"洛八办"筹备工作。滕代远、罗瑞卿推荐军委统战部的负责人刘向三担任办事处的处长。8月，中共河南省委军事部长兼统战工作委员会主任彭雪枫以八路军总部少将参谋长的身份来到洛阳，向国民党第一战区司令长官程潜提出我军在洛设立办事处的要求。",
+                visitInfo: "开放时间：夏上午8:30—12:00下午15:00—18:00，冬上午8:30—12:00下午14:30—17:30，周一闭馆。门票：免费。",
+                image: "https://p26-doubao-search-sign.byteimg.com/labis/80f85ea8f8bd129aabb2ee3bb6376970~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676278&x-signature=NQ5x6OtU9%2FNakNRcwCEGdMa2X8w%3D",
+                audio: "audio7.mp3"
+            },
+            {
+                id: 8,
+                name: "青岛海军博物馆",
+                description: "青岛中国人民海军博物馆是中国唯一全面反映海军发展历程的军事博物馆。坐落于青岛市南区莱阳路8号，东邻鲁迅公园，西接小青岛公园，与栈桥遥相呼应，地理位置绝佳。博物馆分为室内展厅、海上展舰区和陆上装备展区三大板块。",
+                history: "青岛海军博物馆是中国唯一的一座全面反映中国海军发展的军事博物馆。1989年10月1日正式对外开放，是国家3A级旅游景区。博物馆展示了中国海军从无到有、从小到大、从弱到强的发展历程，以及中国海军在维护国家主权、安全和发展利益中发挥的重要作用。",
+                visitInfo: "开放时间：周二至周日9:00-17:00（16:00停止入馆），周一闭馆（法定节假日除外）。室外陆域展区每日5:00-8:00、17:00-20:00免预约开放。门票：免费，但需提前在官方微信公众号预约。",
+                image: "https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/9b037434d1db4c4daf23ec72e7d4a0d8~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676278&x-signature=FtBUCFKE5IXoMVb9M6KjVJTtq9A%3D",
+                audio: "audio8.mp3"
+            },
+            {
+                id: 9,
+                name: "南京博物院",
+                description: "南京博物院坐落于南京市紫金山南麓、中山门内北侧，占地70000余平方米，是我国第一座由国家投资兴建的大型综合类博物馆，被评为"国家一级博物馆"、"中央地方共建国家级博物馆"、"全国爱国主义教育示范基地"。",
+                history: "1933年，在我国近代民主革命家、教育家蔡元培先生的倡议下，国民政府创建国立中央博物院筹备处，蔡元培先生亲任第一届理事会理事长，李济、杭立武等先后接管筹备处工作。中华人民共和国成立后，仍名国立中央博物院，由文化部领导；1950年3月更名为国立南京博物院。",
+                visitInfo: "开放时间：周二至周日 9:00-17:00（16:00停止入场），周一闭馆（法定节假日除外）。门票：免费，但需提前在官方网站或微信公众号预约。",
+                image: "https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/9a5e4e2b18b446d985a1e91161387e8b~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676278&x-signature=RyK%2FmjkXCo%2F1q8Vgw7PeHqXzgjo%3D",
+                audio: "audio9.mp3"
+            },
+            {
+                id: 10,
+                name: "南京总统府",
+                description: "南京总统府建筑群，位于南京长江路292号，迄今已有600多年历史。明朝初年，这里曾是归德侯府和汉王府；清朝为江南总督署、两江总督署，也是江宁织造府的一部分。康熙、乾隆皇帝下江南时，均以此处为"行宫"。",
+                history: "南京总统府从明朝初年开始，历经了归德侯府、汉王府、江南总督署、两江总督署、太平天国天朝宫殿、中华民国临时大总统府、北洋政府时期、国民政府等多个历史时期。1949年4月23日，解放军占领南京，24日凌晨占领总统府，标志着国民党政权在大陆的统治结束。",
+                visitInfo: "开放时间：周二至周日 8:30-17:00（16:00停止入场），周一闭馆（法定节假日除外）。门票：40元/人。",
+                image: "https://p11-doubao-search-sign.byteimg.com/labis/088be5d13ea1666ecb4d92db2736fe18~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1787676278&x-signature=nCtiNPGGWjMAnF8jWQs%2BFemRJFs%3D",
+                audio: "audio10.mp3"
+            }
+        ];
+
+        function openBaseModal(id) {
+            currentBaseId = id;
+            const base = baseData.find(item => item.id === id);
+            
+            if (base) {
+                modalTitle.textContent = base.name;
+                
+                // 构建模态框内容
+                modalBody.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <img src="${base.image}" alt="${base.name}" class="w-full h-64 object-cover rounded-lg mb-4">
+                            <div class="building-3d mb-4">
+                                <img src="${base.image}" alt="${base.name} 3D展示">
+                            </div>
+                            <div class="audio-player">
+                                <div class="audio-player-btn" onclick="toggleAudio(this)">
+                                    <i class="fa fa-play"></i>
+                                </div>
+                                <div class="audio-player-progress">
+                                    <div class="audio-player-progress-bar"></div>
+                                </div>
+                                <div class="audio-player-time">00:00 / 03:45</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-2">基地介绍</h4>
+                            <p class="text-gray-600 mb-4">${base.description}</p>
+                            
+                            <h4 class="text-lg font-bold mb-2">历史背景</h4>
+                            <p class="text-gray-600 mb-4">${base.history}</p>
+                            
+                            <h4 class="text-lg font-bold mb-2">参观信息</h4>
+                            <p class="text-gray-600">${base.visitInfo}</p>
+                        </div>
+                    </div>
+                `;
+                
+                baseModal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeBaseModal() {
+            baseModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 点击模态框外部关闭
+        baseModal.addEventListener('click', function(e) {
+            if (e.target === baseModal) {
+                closeBaseModal();
+            }
+        });
+
+        // 音频播放功能
+        function toggleAudio(btn) {
+            const icon = btn.querySelector('i');
+            const progressBar = btn.parentElement.querySelector('.audio-player-progress-bar');
+            
+            if (icon.classList.contains('fa-play')) {
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+                
+                // 模拟音频播放进度
+                let width = 0;
+                const interval = setInterval(() => {
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        icon.classList.remove('fa-pause');
+                        icon.classList.add('fa-play');
+                        width = 0;
+                        progressBar.style.width = '0%';
+                    } else {
+                        width++;
+                        progressBar.style.width = width + '%';
+                    }
+                }, 30);
+                
+                btn.dataset.interval = interval;
+            } else {
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+                clearInterval(parseInt(btn.dataset.interval));
+            }
+        }
+
+        // 打卡功能
+        const uploadModal = document.getElementById('upload-modal');
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const uploadPreview = document.getElementById('upload-preview');
+        const checkinComment = document.getElementById('checkin-comment');
+        const toast = document.getElementById('toast');
+        
+        let uploadedFiles = [];
+
+        function checkin() {
+            closeBaseModal();
+            uploadModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUploadModal() {
+            uploadModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            
+            // 清空上传区域
+            fileInput.value = '';
+            uploadPreview.innerHTML = '';
+            checkinComment.value = '';
+            uploadedFiles = [];
+        }
+
+        // 点击上传区域
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+            handleFiles(files);
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', () => {
+            const files = Array.from(fileInput.files).filter(file => file.type.startsWith('image/'));
+            handleFiles(files);
+        });
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            // 限制最多上传5张
+            const remainingSlots = 5 - uploadedFiles.length;
+            const filesToAdd = files.slice(0, remainingSlots);
+            
+            filesToAdd.forEach(file => {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'upload-preview-item';
+                    previewItem.innerHTML = `
+                        <img src="${e.target.result}" alt="预览图">
+                        <span class="upload-preview-remove" onclick="removePreview(this, ${uploadedFiles.length})">&times;</span>
+                    `;
+                    
+                    uploadPreview.appendChild(previewItem);
+                    uploadedFiles.push(file);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removePreview(btn, index) {
+            btn.parentElement.remove();
+            uploadedFiles.splice(index, 1);
+            
+            // 更新剩余预览项的索引
+            const removeButtons = document.querySelectorAll('.upload-preview-remove');
+            removeButtons.forEach((btn, i) => {
+                btn.setAttribute('onclick', `removePreview(this, ${i})`);
+            });
+        }
+
+        // 提交打卡
+        function submitCheckin() {
+            if (uploadedFiles.length === 0) {
+                alert('请至少上传一张照片');
+                return;
+            }
+            
+            const base = baseData.find(item => item.id === currentBaseId);
+            const comment = checkinComment.value.trim();
+            
+            // 创建打卡记录
+            const checkinRecord = {
+                id: Date.now(),
+                baseId: currentBaseId,
+                baseName: base.name,
+                baseImage: base.image,
+                comment: comment,
+                photos: uploadedFiles.map(file => URL.createObjectURL(file)),
+                date: new Date().toLocaleString()
+            };
+            
+            // 保存到本地存储
+            let checkinRecords = JSON.parse(localStorage.getItem('checkinRecords') || '[]');
+            checkinRecords.push(checkinRecord);
+            localStorage.setItem('checkinRecords', JSON.stringify(checkinRecords));
+            
+            // 关闭上传模态框
+            closeUploadModal();
+            
+            // 显示打卡成功提示
+            showToast();
+            
+            // 更新打卡列表
+            updateCheckinList();
+        }
+
+        // 显示提示
+        function showToast() {
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // 更新打卡列表
+        function updateCheckinList() {
+            const checkinRecords = JSON.parse(localStorage.getItem('checkinRecords') || '[]');
+            const checkinEmpty = document.getElementById('checkin-empty');
+            const checkinList = document.getElementById('checkin-list');
+            const checkinListContainer = checkinList.querySelector('.grid');
+            
+            if (checkinRecords.length === 0) {
+                checkinEmpty.classList.remove('hidden');
+                checkinList.classList.add('hidden');
+            } else {
+                checkinEmpty.classList.add('hidden');
+                checkinList.classList.remove('hidden');
+                
+                // 清空列表
+                checkinListContainer.innerHTML = '';
+                
+                // 添加打卡记录
+                checkinRecords.forEach(record => {
+                    const recordElement = document.createElement('div');
+                    recordElement.className = 'bg-white rounded-xl shadow-md overflow-hidden';
+                    
+                    // 构建照片预览
+                    let photosHtml = '';
+                    if (record.photos.length > 0) {
+                        photosHtml = `
+                            <div class="grid grid-cols-3 gap-1">
+                                ${record.photos.slice(0, 3).map(photo => `
+                                    <div class="relative aspect-square overflow-hidden">
+                                        <img src="${photo}" alt="打卡照片" class="w-full h-full object-cover">
+                                    </div>
+                                `).join('')}
+                                ${record.photos.length > 3 ? `
+                                    <div class="relative aspect-square overflow-hidden bg-gray-100 flex items-center justify-center">
+                                        <span class="text-gray-500">+${record.photos.length - 3}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                    
+                    recordElement.innerHTML = `
+                        <div class="p-4">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center mr-3">
+                                    <i class="fa fa-map-marker"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">${record.baseName}</h4>
+                                    <p class="text-xs text-gray-500">${record.date}</p>
+                                </div>
+                            </div>
+                            ${photosHtml}
+                            ${record.comment ? `<p class="mt-2 text-sm text-gray-600">${record.comment}</p>` : ''}
+                        </div>
+                    `;
+                    
+                    checkinListContainer.appendChild(recordElement);
+                });
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            // 更新打卡列表
+            updateCheckinList();
+            
+            // 检查URL哈希
+            if (window.location.hash) {
+                const targetId = window.location.hash;
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    setTimeout(() => {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 70,
+                            behavior: 'smooth'
+                        });
+                    }, 500);
+                }
+            }
+        });
+    </script>
+
+</body></html>
